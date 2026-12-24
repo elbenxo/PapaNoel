@@ -30,7 +30,14 @@ function where(p){
 
 // ---- Escena 3D (si el móvil no puede, el resto sigue funcionando)
 let scene=null;try{scene=crearEscena($('map'),STOPS,STOPS.at(-1).at)}catch(e){console.warn('Sin 3D:',e);$('view').hidden=true}
-$('view').onclick=()=>set('view',scene.toggle()?'Ver el planeta':'Seguir al trineo');
+$('view').onclick=()=>{set('view',scene.toggle()?'Ver el planeta':'Seguir al trineo');$('bubble').hidden=true};
+$('plus').onclick=()=>scene?.zoom(.7);$('minus').onclick=()=>scene?.zoom(1/.7);
+let bubT;function bubble(a,b){$('bubble').hidden=true;void $('bubble').offsetWidth;const[x,y]=$('bubble').children;x.textContent=a;y.textContent=b;$('bubble').hidden=false;clearTimeout(bubT);bubT=setTimeout(()=>$('bubble').hidden=true,8000)}
+$('bubble').onclick=()=>$('bubble').hidden=true;
+let taps=0;if(scene)scene.onTap=i=>{
+  if(i>=0){const q=STOPS[i],s=where(progress(live(),Date.now())),nm=q.name[0].toUpperCase()+q.name.slice(1);return bubble(i===STOPS.length-1?'Vuestra casa':nm,i<s.i?`${q.hi}. ${q.fact}`:i===STOPS.length-1?'¡Aquí os espera Papá Noel esta noche!':'Papá Noel aún no ha pasado por aquí. ¡Estad atentas!')}
+  bells(4);const ids=Object.keys(clips).filter(k=>/^toque/.test(k)),id=ids[taps++%ids.length];if(id)clip(id);bubble('Papá Noel',id?clips[id]:'¡Ho, ho, ho!');
+};
 
 // ---- Sonido: cajita de música con villancicos populares
 let ac=null;const wake=()=>{ac??=new(window.AudioContext||window.webkitAudioContext)();return ac.resume()};
@@ -50,16 +57,21 @@ $('music').onclick=async()=>{
   set('music',playing?'Quitar música':'Poner música');$('music').setAttribute('aria-pressed',!!playing);
 };
 document.addEventListener('pointerdown',()=>{try{wake().catch(()=>{})}catch{}},{once:true});
-// Voz del propio móvil, grave y pausada
-const voice=window.speechSynthesis;
-function speak(t){if(!voice)return;voice.cancel();const u=new SpeechSynthesisUtterance(t.replace('P. D.:','Posdata:'));u.lang='es-ES';u.pitch=.45;u.rate=.88;const vs=voice.getVoices().filter(v=>/^es/i.test(v.lang));u.voice=vs.find(v=>/jorge|pablo|male|hombre|diego|enrique/i.test(v.name)&&!/female/i.test(v.name)&&/ES/.test(v.lang))||vs.find(v=>/ES/.test(v.lang))||vs[0]||null;voice.speak(u)}
-if(!voice)$('readit').hidden=true;$('readit').onclick=()=>speak(letterText());
+// Voz de Papá Noel: grabaciones de la carpeta voz/, buscadas por el texto exacto que dicen
+let clips={},player=new Audio(),onEnd=null;
+fetch('voz/voces.json').then(r=>r.ok?r.json():{}).then(j=>{clips=j;radioKey='';if(tab==='radio')drawRadio(true)}).catch(()=>{});
+const clipOf=t=>Object.keys(clips).find(k=>clips[k]===t);
+function hush(){player.pause();onEnd?.();onEnd=null}
+function clip(id,end){if(!clips[id])return false;hush();onEnd=end||null;player.src=`voz/${id}.mp3`;player.play().catch(()=>{onEnd?.();onEnd=null});return true}
+player.onended=()=>{onEnd?.();onEnd=null};
+// Botón que lee un texto y se convierte en «Parar» mientras suena; se oculta si no hay grabación
+function reader(b,text){const id=clipOf(text);b.hidden=!id;b.textContent='Escuchar a Papá Noel';let on=false;b.onclick=()=>{if(on)return hush();on=clip(id,()=>{on=false;b.textContent='Escuchar a Papá Noel'});if(on)b.textContent='Parar'}}
 
 // ---- Pestañas
 let tab='scene';const games=window.crearJuegos?.($('play'),{nombres:()=>live().kids,nota:note});
 if(!games)document.querySelector('[data-t=play]').hidden=true;
 function go(t){
-  if(tab==='play'&&t!=='play')games?.stop();if(tab==='radio'&&t!=='radio')voice?.cancel();tab=t;
+  if(tab==='play'&&t!=='play')games?.stop();if(tab==='radio'&&t!=='radio')hush();tab=t;
   for(const s of['trip','radio','play'])$(s).hidden=s!==t;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t===t);
   document.querySelector('header').hidden=$('moon').hidden=t!=='scene';
   if(t==='play')games?.start();
@@ -98,7 +110,7 @@ function drawRadio(open){
   lastIds=new Set(ids);
   const key=ids.join()+all();
   if((open||tab==='radio')&&(open||key!==radioKey)){
-    radioKey=key;$('msgs').replaceChildren(...list.map(m=>{const a=el('article',read.has(m.id)?'':'new'),f=svg('svg',{class:'face',viewBox:'0 0 100 100','aria-hidden':'true'});f.append(svg('use',{href:'#face'}));const b=el('div','say');b.append(el('p','',m.text));if(voice){const s=el('button','','Escuchar');s.type='button';s.onclick=()=>speak(m.text);b.append(s)}a.append(f,b);return a}));
+    radioKey=key;$('msgs').replaceChildren(...list.map(m=>{const a=el('article',read.has(m.id)?'':'new'),f=svg('svg',{class:'face',viewBox:'0 0 100 100','aria-hidden':'true'});f.append(svg('use',{href:'#face'}));const b=el('div','say');b.append(el('p','',m.text));const s=el('button');s.type='button';reader(s,m.text);b.append(s);a.append(f,b);return a}));
     if(!list.length)$('msgs').append(el('p','','Papá Noel aún está cargando el trineo. En cuanto despegue, os escribirá aquí.'));
     ids.forEach(i=>read.add(i));store(KEYS,[...read]);
   }
@@ -112,22 +124,24 @@ function words(s,t){
   const c=live(),arrived=t>=c.arrival,left=Math.max(0,Math.ceil((c.arrival-t)/1000)),names=c.kids.length?all():'';
   set('title',arrived?(names?`¡${names}, ya estoy aquí!`:'¡Papá Noel ya está aquí!'):left<=25?'¡Mirad! ¡Está llegando a Vigo!':names?`¡${names}, Papá Noel ya viene!`:'¡Papá Noel ya viene hacia Vigo!');
   set('now',arrived?'El trineo ha aterrizado en '+(c.place||'Vigo'):left<=25?'Preparando el aterrizaje…':s.p<=0?'Preparando el trineo en el Polo Norte':s.flying?'Volando hacia '+s.b.name:'Repartiendo regalos en '+s.a.name);
-  set('clock',arrived?hhmm(c.arrival):`${pad(Math.floor(left/3600))}:${pad(Math.floor(left/60)%60)}:${pad(left%60)}`);
-  set('facts',arrived?'¡Hay una carta para vosotras!':`Llega a las ${hhmm(c.arrival)}. Faltan ${nf.format(Math.round(s.km))} km.`);
-  $('open').hidden=!arrived;$('tools').hidden=arrived;$('view').hidden=!scene||left<=25;
+  $('clock').hidden=arrived;set('ch',pad(Math.floor(left/3600)));set('cm',pad(Math.floor(left/60)%60));set('cs',pad(left%60));
+  set('facts',arrived?'¡Hay una carta para vosotras!':left<=25?'':`Faltan ${nf.format(Math.round(s.km))} km`);
+  const big=!arrived&&left<=10?String(left):'';$('final').hidden=!big;
+  if(big&&$('final').textContent!==big){$('final').textContent=big;$('final').classList.remove('go');void $('final').offsetWidth;$('final').classList.add('go');note(left>3?523.25:783.99,.9,0,.12)}
+  $('open').hidden=!arrived;$('tools').hidden=arrived;$('view').hidden=!scene||left<=25;$('zoom').hidden=!scene||left<=25;if(left<=25)$('bubble').hidden=true;
   if(!arrived&&left<=25&&tab!=='scene')go('scene');
   if(arrived&&!seen){
-    seen=true;const now=wasIn===false;if(now){go('scene');bells(16);[523.25,659.25,783.99,1046.5].forEach((f,i)=>note(f,1.8,i*.14,.09));try{navigator.vibrate?.([200,100,200,100,400])}catch{}}
+    seen=true;const now=wasIn===false;if(now){go('scene');bells(16);clip('llegada');[523.25,659.25,783.99,1046.5].forEach((f,i)=>note(f,1.8,i*.14,.09));try{navigator.vibrate?.([200,100,200,100,400])}catch{}}
     clearTimeout(letterT);letterT=setTimeout(()=>{if(Date.now()>=live().arrival&&$('panel').hidden)showLetter()},now?11000:3500);
   }
   if(!arrived){seen=false;$('letter').hidden=true}
   wasIn=arrived;
 }
 const page=document.querySelector('#letter article');
-function showLetter(){set('text',letterText());page.hidden=true;$('envelope').hidden=false;$('letter').hidden=false;$('envelope').focus({preventScroll:true})}
+function showLetter(){set('text',letterText());reader($('readit'),letterText());page.hidden=true;$('envelope').hidden=false;$('letter').hidden=false;$('envelope').focus({preventScroll:true})}
 $('envelope').onclick=()=>{$('envelope').hidden=true;page.hidden=false;$('letter').scrollTop=0;[783.99,987.77,1174.66,1567.98].forEach((f,i)=>note(f,1.4,i*.1))};
 $('open').onclick=()=>{go('scene');showLetter()};
-$('close').onclick=()=>{voice?.cancel();$('letter').hidden=true;if(demo){demo=null;wasIn=null;openPanel()}};
+$('close').onclick=()=>{hush();$('letter').hidden=true;if(demo){demo=null;wasIn=null;openPanel()}};
 
 let last=performance.now(),tick=0;
 function frame(n){

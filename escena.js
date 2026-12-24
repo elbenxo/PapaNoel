@@ -91,10 +91,24 @@ function crearEscena(canvas, STOPS, HOME) {
   const aurora = new T.Group(); world.add(aurora); const auroraMat = new T.ShaderMaterial({ side: T.DoubleSide, transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { t: { value: 0 } }, vertexShader: 'varying vec2 u;uniform float t;void main(){u=uv;vec3 p=position;float a=uv.x*6.2832;p.xz*=1.+.09*sin(a*5.+t*.5)+.05*sin(a*11.-t*.8);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}', fragmentShader: 'varying vec2 u;uniform float t;void main(){float a=u.x*6.2832;float s=.55+.45*sin(a*37.+t*1.3+sin(a*9.+t))*sin(a*7.-t*.6);float f=smoothstep(0.,.12,u.y)*pow(1.-u.y,1.7);gl_FragColor=vec4(mix(vec3(.15,1.,.55),vec3(.75,.25,.9),u.y),1.)*f*s*.75;}' });
   for (const [r, y, h] of [[34, 101, 13], [27, 103, 10]]) mesh(new T.CylinderGeometry(r * 1.08, r, h, 200, 8, true), auroraMat, 0, y, 0, aurora);
   let nightImg = null, near = null, patch = null;
-  new T.TextureLoader().load('noche.jpg', t => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; earth.material = new T.MeshBasicMaterial({ map: t, color: '#ffffff' }); earth.material.color.setRGB(3.1, 2.9, 2.5); nightImg = t.image; addPatch() });
+  new T.TextureLoader().load('noche.jpg', t => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; earth.material = new T.MeshBasicMaterial({ map: t, color: '#ffffff' }); earth.material.color.setRGB(3.1, 2.9, 2.5); nightImg = t.image; addPatch(); paintLand() });
   const lines = (mp, r, col, op) => { const a = []; for (const poly of mp) for (const ring of poly) for (let i = 1; i < ring.length; i++) { if (ring[i][0] === ring[i - 1][0] && (Math.abs(ring[i][0]) === 25 || ring[i][0] === 16)) continue; a.push(...at(ring[i - 1], r), ...at(ring[i], r)) } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(a, 3)); return new T.LineSegments(g, new T.LineBasicMaterial({ color: col, transparent: true, opacity: op })) };
-  let coast, coastNear;
-  fetch('tierra.json').then(r => r.json()).then(j => { near = j.near.coordinates; coast = lines(j.world.coordinates, R * 1.0012, '#66c6d8', .5); coastNear = lines(near, R * 1.0008, '#9beaf5', .9); coastNear.visible = false; world.add(coast, coastNear); addPatch() }).catch(() => { });
+  let coast, coastNear, lands = null;
+  // Aclara la tierra firme sobre la foto nocturna para distinguir bien los continentes
+  function paintLand() {
+    if (!nightImg || !lands) return; const w = 4096, h = 2048;
+    earth.material.map = canvasTex(w, h, x => { x.drawImage(nightImg, 0, 0, w, h); x.globalCompositeOperation = 'lighter'; x.fillStyle = '#0d2826'; x.beginPath();
+      for (const poly of lands) for (const ring of poly) {
+        // Los continentes que cruzan el meridiano 180 se dibujan seguidos y repetidos a ambos lados
+        const q = [ring[0].slice()]; for (let i = 1; i < ring.length; i++) { let a = ring[i][0]; const b = q[i - 1][0]; while (a - b > 180) a -= 360; while (a - b < -180) a += 360; q.push([a, ring[i][1]]) }
+        const a0 = q[0][0], a1 = q[q.length - 1][0]; if (Math.abs(a1 - a0) > 180) q.push([a1, -90], [a0, -90]);
+        const lo = Math.min(...q.map(c => c[0])), hi = Math.max(...q.map(c => c[0]));
+        for (const o of [-360, 0, 360]) { if (hi + o < -180 || lo + o > 180) continue; q.forEach(([a, b], i) => x[i ? 'lineTo' : 'moveTo']((a + o + 180) / 360 * w, (90 - b) / 180 * h)); x.closePath() }
+      }
+      x.fill('evenodd') });
+    earth.material.map.anisotropy = 8; earth.material.needsUpdate = true;
+  }
+  fetch('tierra.json').then(r => r.json()).then(j => { near = j.near.coordinates; coast = lines(j.world.coordinates, R * 1.0012, '#66c6d8', .5); coastNear = lines(near, R * 1.0008, '#9beaf5', .9); coastNear.visible = false; world.add(coast, coastNear); lands = j.world.coordinates; addPatch(); paintLand() }).catch(() => { });
   function addPatch() {
     if (!nightImg || !near || patch) return; const [x0, x1, y0, y1] = [-19, 9, 33, 50], w = 2048, h = 1243;
     const t = canvasTex(w, h, x => {
@@ -120,32 +134,41 @@ function crearEscena(canvas, STOPS, HOME) {
   const sl = makeSleigh(); world.add(sl.root); const dust = new Sparks(500, .8, world);
   const boxes = Array.from({ length: 7 }, (_, i) => { const b = mesh(new T.BoxGeometry(1, 1, 1), mat(['#e0303a', '#2ba6b5', '#49a84f', '#e05a9b'][i % 4], { emissive: '#fff', emissiveIntensity: .12 }), 0, 0, 0, world); mesh(new T.BoxGeometry(1.04, 1.04, .25), mat('#ffd257', { emissive: '#aa7a10' }), 0, 0, 0, b); mesh(new T.BoxGeometry(.25, 1.04, 1.04), mat('#ffd257', { emissive: '#aa7a10' }), 0, 0, 0, b); b.userData.f = i / 7; return b });
 
+  const lonlat = v => [((Math.atan2(v.z, -v.x) * 180 / Math.PI - 180 + 540) % 360) - 180, Math.asin(T.MathUtils.clamp(v.y, -1, 1)) * 180 / Math.PI];
+  const homeD = () => 215 / Math.min(1, cam.aspect * 1.05), map = { lon: 0, lat: 0, d: 0, follow: true }; let near1 = 1, lastP = null;
   let chase = true, cv = 1, z = 1, fwd = null, off = [0, 0], held = false, offT = 0, clock = 0, first = true;
   function drawWorld(s, dt) {
     const A = at(s.a.at), B = at(s.b.at), ang = Math.max(1e-5, A.angleTo(B)), sl1 = Math.sin((1 - s.e) * ang) / Math.sin(ang), sl2 = Math.sin(s.e * ang) / Math.sin(ang);
     const n = A.clone().multiplyScalar(sl1).addScaledVector(B, sl2).normalize(); let f = B.clone().addScaledVector(n, -B.dot(n)); if (f.lengthSq() < 1e-9) f = fwd?.clone() || V(0, 0, 1); f.normalize();
     const k = first ? 1 : 1 - Math.exp(-dt * 1.5); fwd = fwd ? fwd.lerp(f, k) : f; fwd.addScaledVector(n, -fwd.dot(n)).normalize();
     const zt = s.h > 1.2 ? 1 : s.h > .33 ? .3 + .7 * (s.h - .33) / .87 : .09 + .21 * s.h / .33; z += (zt - z) * k; cv += ((chase ? 1 : 0) - cv) * k; first = false;
-    if (!held && Date.now() - offT > 4000) { off[0] *= 1 - k; off[1] *= 1 - k }
-    const alt = 4.5 * z, P = n.clone().multiplyScalar(R + alt), right = n.clone().cross(fwd);
-    const planetD = s.h > 1.2 ? 215 / Math.min(1, cam.aspect * 1.05) : 215 * z ** 1.35, chaseD = 30 * z;
-    const north = V(0, 1, 0).addScaledVector(n, -n.y); north.lengthSq() < .003 ? north.copy(fwd) : north.normalize();
-    const ref = north.clone().lerp(fwd, cv).addScaledVector(n, -.0001); ref.addScaledVector(n, -ref.dot(n)).normalize();
-    const pitch = T.MathUtils.lerp(1.55, .42, cv) + off[1] * cv, yaw = (.55 + off[0]) * cv, d = Math.exp(T.MathUtils.lerp(Math.log(planetD), Math.log(chaseD), cv));
-    ref.applyAxisAngle(n, yaw); const pt = T.MathUtils.clamp(pitch, .12, 1.55);
-    cam.position.copy(P).addScaledVector(n, Math.sin(pt) * d).addScaledVector(ref, -Math.cos(pt) * d); cam.up.copy(n).lerp(ref, 1 - cv).normalize();
-    const look = P.clone().addScaledVector(n, .6 * z * cv);
-    if (cv < .98) { const w = 1 - cv, ax = cam.up.clone().normalize(), rx = ax.clone().cross(n).normalize(); for (const [a, o] of [[ax, -off[0] * w], [rx, -off[1] * w]]) { cam.position.applyAxisAngle(a, o); look.applyAxisAngle(a, o); cam.up.applyAxisAngle(a, o) } }
-    cam.fov = 50; cam.near = .02 * d; cam.far = 3000; cam.updateProjectionMatrix(); cam.lookAt(look);
+    if (!held && Date.now() - offT > 20000) { off[0] *= 1 - k; off[1] *= 1 - k }
+    const alt = 4.5 * z, P = n.clone().multiplyScalar(R + alt), right = n.clone().cross(fwd), chaseD = 30 * z;
+    // Cámara 1: detrás del trineo
+    const ref = fwd.clone().applyAxisAngle(n, .55 + off[0]), pt = T.MathUtils.clamp(.42 + off[1], .1, 1.5), d1 = chaseD * near1;
+    const c1 = P.clone().addScaledVector(n, Math.sin(pt) * d1).addScaledVector(ref, -Math.cos(pt) * d1), l1 = P.clone().addScaledVector(n, .6 * z);
+    // Cámara 2: mapa libre, con el norte arriba
+    if (map.follow) { const g = lonlat(n); map.lon = g[0]; map.lat = g[1] } if (!map.d) map.d = homeD();
+    const n2 = at([map.lon, map.lat]), c2 = n2.clone().multiplyScalar(R + map.d), up2 = V(0, 1, 0).addScaledVector(n2, -n2.y).normalize();
+    const w = cv * cv * (3 - 2 * cv);
+    cam.position.copy(c2).lerp(c1, w); cam.up.copy(up2).lerp(n, w).normalize(); const look = n2.multiplyScalar(R).lerp(l1, w), d = T.MathUtils.lerp(map.d, d1, w);
+    cam.fov = 50; cam.near = Math.min(1, .02 * d); cam.far = 3000; cam.updateProjectionMatrix(); cam.lookAt(look); cam.updateMatrixWorld();
     moon.position.copy(P).addScaledVector(n, 60).addScaledVector(right, 50).addScaledVector(fwd, -30); moon.target.position.copy(P);
-    const size = cam.position.distanceTo(P) * T.MathUtils.lerp(.0125, .026, cv); sl.root.position.copy(P); sl.root.scale.setScalar(size); sl.root.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(right, n, fwd)); sl.root.rotateZ(Math.sin(clock * .7) * .1); sl.animate(clock, 1);
+    const size = T.MathUtils.lerp(Math.min(map.d, 230) * .0125, chaseD * .026, w); lastP = P; sl.root.position.copy(P); sl.root.scale.setScalar(size); sl.root.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(right, n, fwd)); sl.root.rotateZ(Math.sin(clock * .7) * .1); sl.animate(clock, 1);
     dust.o.material.size = size * .9; if (!calm.matches) for (let i = 0; i < 4; i++) dust.add(P.clone().addScaledVector(fwd, -7 * size).addScaledVector(right, rnd(-1.4, 1.4) * size).addScaledVector(n, rnd(0, 1.5) * size), fwd.clone().multiplyScalar(-rnd(5, 11) * size).addScaledVector(n, -rnd(0, 1.5) * size), Math.random() < .3 ? WHITE : GOLD, rnd(.8, 2.4)); dust.step(dt);
     boxes.forEach(b => { const u = (b.userData.f + clock * .16) % 1; b.visible = !s.flying && s.h > 0 && s.p > 0; b.position.copy(P).addScaledVector(n, -u * alt).addScaledVector(right, Math.sin(b.userData.f * 40) * 3.5 * size).addScaledVector(fwd, (-4 + Math.cos(b.userData.f * 23) * 3) * size); b.scale.setScalar(size * (1.3 - u * .5)); b.rotation.set(clock + b.userData.f * 9, clock * 1.3, 0) });
     aurora.children.forEach((o, i) => o.rotation.y = clock * .02 * (i ? -1 : 1)); auroraMat.uniforms.t.value = clock;
-    const close = 1 - Math.min(1, Math.max(0, (z - .35) / .35)); if (patch) { patch.material.opacity = close; patch.visible = close > .01 } if (coast) { coast.visible = close < .5; coastNear.visible = close >= .5 }
+    const close = T.MathUtils.lerp(T.MathUtils.clamp((130 - map.d) / 60, 0, 1), 1 - T.MathUtils.clamp((z - .35) / .35, 0, 1), w); if (patch) { patch.material.opacity = close; patch.visible = close > .01 } if (coast) { const fine = cv > .5 ? close > .5 : map.d < 45; coast.visible = !fine; coastNear.visible = fine }
     const camN = cam.position.clone().normalize(), hz = R / cam.position.length();
-    marks.forEach((m, i) => { const done = i < s.i, next = i === s.i, m0 = z * (cv < .5 ? 1.4 : 1); m.g.scale.setScalar(m0); m.l.scale.set(.3 / m0, .05625 / m0, 1); m.beam.visible = done || next || m.home; m.q.material.opacity = done ? .9 : .5; const facing = m.n.dot(camN) > hz * .97; m.l.visible = facing && (next || m.home || i === s.i - 1) && m.g.position.distanceTo(P) > (cv > .5 ? 9 : 24) * z; if (m.home || next) { const u = (clock * .5) % 1; m.ring.visible = true; m.ring.scale.setScalar(1 + u * 7); m.ring.material.opacity = 1 - u } else m.ring.visible = false });
-    const key = s.i + ':' + Math.floor(s.e * 60); if (key !== trailKey) { trailKey = key; const a = trailGeo.attributes.position; let c = 0; for (let i = Math.max(1, s.i - 6); i <= s.i; i++) { const x = at(STOPS[i - 1].at), y = at(STOPS[i].at), g = x.angleTo(y) || 1e-5, m = i === s.i ? s.e : 1; for (let j = 0; j < 55 * m; j++) { const u = j / 55, q = x.clone().multiplyScalar(Math.sin((1 - u) * g) / Math.sin(g)).addScaledVector(y, Math.sin(u * g) / Math.sin(g)).normalize().multiplyScalar(R + .4); a.setXYZ(c++, q.x, q.y, q.z) } } trailGeo.setDrawRange(0, c); a.needsUpdate = true } trail.material.size = (cv > .5 ? .75 : 2) * z;
+    const taken = [], order = marks.map((_, i) => i).sort((a, b) => rank(a) - rank(b)); function rank(i) { return marks[i].home ? -2 : i === s.i ? -1 : Math.abs(i - s.i) }
+    for (const i of order) {
+      const m = marks[i], done = i < s.i, next = i === s.i, m0 = T.MathUtils.lerp(T.MathUtils.clamp(map.d / 150, .07, 1.4), z, w), facing = m.n.dot(camN) > hz * .97; m.g.scale.setScalar(m0); m.l.scale.set(.3 / m0, .05625 / m0, 1);
+      m.beam.visible = cv > .5 ? done || next || m.home : true; m.beam.material.opacity = done || m.home || next ? .6 : .22; m.q.material.opacity = done ? .9 : .5;
+      let show = facing && (cv > .5 ? (next || m.home || i === s.i - 1) && m.g.position.distanceTo(P) > 9 * z : map.d < 170 || next || m.home);
+      if (show && cv <= .5) { const q = m.g.position.clone().project(cam), x = q.x * W / 2, y = q.y * H / 2; show = !taken.some(t => Math.abs(t[0] - x) < 105 && Math.abs(t[1] - y) < 24); if (show) taken.push([x, y]) } m.l.visible = show;
+      if (m.home || next) { const u = (clock * .5) % 1; m.ring.visible = true; m.ring.scale.setScalar(1 + u * 7); m.ring.material.opacity = 1 - u } else m.ring.visible = false;
+    }
+    const key = s.i + ':' + Math.floor(s.e * 60); if (key !== trailKey) { trailKey = key; const a = trailGeo.attributes.position; let c = 0; for (let i = Math.max(1, s.i - 6); i <= s.i; i++) { const x = at(STOPS[i - 1].at), y = at(STOPS[i].at), g = x.angleTo(y) || 1e-5, m = i === s.i ? s.e : 1; for (let j = 0; j < 55 * m; j++) { const u = j / 55, q = x.clone().multiplyScalar(Math.sin((1 - u) * g) / Math.sin(g)).addScaledVector(y, Math.sin(u * g) / Math.sin(g)).normalize().multiplyScalar(R + .4); a.setXYZ(c++, q.x, q.y, q.z) } } trailGeo.setDrawRange(0, c); a.needsUpdate = true } trail.material.size = (cv > .5 ? .75 * z : 2 * Math.min(1, map.d / 215));
     gl.render(world, cam);
   }
 
@@ -199,22 +222,37 @@ function crearEscena(canvas, STOPS, HOME) {
     if (Math.random() < dt * 4) v.smoke.add(V(11.3, 38.3, -6.4), V(rnd(.3, 1), rnd(1.5, 2.5), 0), new T.Color('#9db4bd'), 5); v.smoke.step(dt);
     if (landed && !calm.matches && (v.boom -= dt) < 0) { v.boom = since < 40 ? rnd(.35, 1) : rnd(2, 5); const c = V(rnd(-45, 45), rnd(62, 100), rnd(-150, -80)), col = PARTY[Math.random() * 6 | 0], col2 = PARTY[Math.random() * 6 | 0], s = rnd(13, 22); for (let i = 0; i < 170; i++) v.burst.add(c, V(rnd(-1, 1), rnd(-1, 1), rnd(-1, 1)).normalize().multiplyScalar(s * rnd(.75, 1)), i % 3 ? col : col2, rnd(1.6, 2.8)) }
     v.burst.step(dt, 5); v.gold.step(dt, 2.5);
-    const a = Math.sin(clock * .13) * .38 + off[0], far = cam.aspect < 1 ? 1 + (1 - cam.aspect) * .75 : 1, r = T.MathUtils.lerp(34, 31, u) * far; cam.near = .5; cam.far = 3000; cam.fov = 52; cam.up.set(0, 1, 0); cam.updateProjectionMatrix(); cam.position.set(Math.sin(a) * r, 45 + off[1] * 18, Math.cos(a) * r);
+    const a = Math.sin(clock * .13) * .38 + off[0], far = cam.aspect < 1 ? 1 + (1 - cam.aspect) * .75 : 1, r = T.MathUtils.lerp(34, 31, u) * far * T.MathUtils.clamp(near1, .6, 1.8); cam.near = .5; cam.far = 3000; cam.fov = 52; cam.up.set(0, 1, 0); cam.updateProjectionMatrix(); cam.position.set(Math.sin(a) * r, 45 + off[1] * 18, Math.cos(a) * r);
     const q = landed ? V(0, 41, -8) : p.clone().lerp(V(0, 41, -8), .25 + .7 * u ** 2.5); look = look && !first ? look.lerp(q, 1 - Math.exp(-dt * 3)) : q; first = false; cam.lookAt(look); gl.render(v.sc, cam);
   }
 
-  // Girar con el dedo
-  let g0 = null; canvas.style.touchAction = 'none';
-  canvas.onpointerdown = e => { g0 = [e.clientX, e.clientY, ...off]; held = true; canvas.setPointerCapture(e.pointerId) };
-  canvas.onpointermove = e => { if (!g0) return; off = [g0[2] - (e.clientX - g0[0]) * .007, T.MathUtils.clamp(g0[3] + (e.clientY - g0[1]) * .006, -1.3, 1.3)]; offT = Date.now() };
-  canvas.onpointerup = canvas.onpointercancel = () => { g0 = null; held = false; offT = Date.now() };
+  // Un dedo mueve, dos dedos (o la rueda) acercan y alejan, un toque saluda o abre una parada
+  const fingers = new Map(); let gap = 0, moved = 0, onTap = null; canvas.style.touchAction = 'none';
+  const zoomBy = f => { offT = Date.now(); if (chase || mode === 'vigo') near1 = T.MathUtils.clamp(near1 * f, .4, 5); else map.d = T.MathUtils.clamp((map.d || homeD()) * f, 9, 420) };
+  const pan = (dx, dy) => {
+    offT = Date.now(); if (chase || mode === 'vigo') { off = [off[0] - dx * .007, T.MathUtils.clamp(off[1] + dy * .006, -1.3, 1.3)]; return }
+    map.follow = false; const a = Math.min(.45, 2 * map.d * .4663 / H / R * 57.3); map.lat = T.MathUtils.clamp(map.lat + dy * a, -84, 84); map.lon = ((map.lon - dx * a / Math.max(.25, Math.cos(map.lat / 57.3)) + 540) % 360) - 180;
+  };
+  const spread = () => { const [a, b] = [...fingers.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) };
+  canvas.onpointerdown = e => { if (!fingers.size) moved = 0; fingers.set(e.pointerId, [e.clientX, e.clientY]); held = true; try { canvas.setPointerCapture(e.pointerId) } catch { } if (fingers.size === 2) { gap = spread(); moved = 99 } };
+  canvas.onpointermove = e => {
+    const p = fingers.get(e.pointerId); if (!p) return; const dx = e.clientX - p[0], dy = e.clientY - p[1]; moved += Math.abs(dx) + Math.abs(dy); p[0] = e.clientX; p[1] = e.clientY;
+    if (moved > 8) pan(dx / fingers.size, dy / fingers.size); if (fingers.size === 2) { const g = spread(); if (gap > 0 && g > 0) zoomBy(gap / g); gap = g }
+  };
+  canvas.onpointerup = canvas.onpointercancel = e => {
+    const had = fingers.delete(e.pointerId); held = fingers.size > 0; offT = Date.now(); if (!had || held || moved > 8 || e.type === 'pointercancel' || !onTap) return;
+    const b = canvas.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, dist = v => { const q = v.clone().project(cam); return Math.hypot((q.x + 1) / 2 * W - x, (1 - q.y) / 2 * H - y) };
+    if (mode === 'world' && !chase) { const camN = cam.position.clone().normalize(), hz = R / cam.position.length(); let best = -1, bd = 42; marks.forEach((m, i) => { if (m.n.dot(camN) < hz) return; const q = dist(m.g.position); if (q < bd) { bd = q; best = i } }); if (lastP && dist(lastP) < Math.min(bd, 40)) best = -1; else if (best < 0) return; onTap(best) } else onTap(-1);
+  };
+  canvas.addEventListener('wheel', e => { e.preventDefault(); zoomBy(Math.exp(e.deltaY * .0015)) }, { passive: false });
   let mode = '', slow = 0, count = 0, ratio = Math.min(2, devicePixelRatio || 1);
   return {
-    toggle() { chase = !chase; off = [0, 0]; return chase },
+    toggle() { chase = !chase; off = [0, 0]; near1 = 1; map.follow = true; map.d = homeD(); return chase },
+    zoom: zoomBy, set onTap(f) { onTap = f },
     // s: posición en la ruta; left: segundos que faltan (negativo si ya llegó)
     frame(s, left, dt) {
       if (!W || !H) return; clock += dt;
-      slow += dt; if (++count === 60) { if (slow / 60 > .05 && ratio > .8) { ratio = Math.max(.8, ratio * .75); gl.setPixelRatio(ratio); gl.setSize(W, H, false) } slow = count = 0 } const m = left <= 25 ? 'vigo' : 'world'; if (m !== mode) { mode = m; first = true; fwd = null; off = [0, 0] }
+      slow += dt; if (++count === 60) { if (slow / 60 > .05 && ratio > .8) { ratio = Math.max(.8, ratio * .75); gl.setPixelRatio(ratio); gl.setSize(W, H, false) } slow = count = 0 } const m = left <= 25 ? 'vigo' : 'world'; if (m !== mode) { mode = m; first = true; fwd = null; off = [0, 0]; near1 = 1 }
       if (m === 'vigo') { if (!held && Date.now() - offT > 4000) { off[0] *= 1 - dt * 1.5; off[1] *= 1 - dt * 1.5 } drawVigo(left, dt, -left) } else { if (left < 90 && !vigo) vigo = makeVigo(); drawWorld(s, dt) }
     }
   };
