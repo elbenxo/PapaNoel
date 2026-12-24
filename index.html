@@ -47,6 +47,8 @@ h2{margin:0 0 14px;font-size:28px;line-height:1.05;font-weight:800}
 #radio article{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;margin-bottom:16px;align-items:start}
 #radio svg.face{width:56px}
 #radio .say{background:var(--paper);color:var(--ink);border-radius:6px 22px 22px 22px;padding:14px 16px;font:21px/1.35 "Patrick Hand",cursive;overflow-wrap:anywhere}
+#radio .when{display:flex;justify-content:space-between;gap:10px;font:700 15px/1.2 Grandstander,sans-serif;color:#6b564b}#radio .clk{color:var(--red);font-size:19px;font-weight:800}
+#radio .sky{display:flex;align-items:center;gap:8px;margin:4px 0 8px;font:700 15px/1.2 Grandstander,sans-serif;color:#24566a}#radio .sky svg{width:26px;height:26px;flex:none}#radio .when:not(:has(+.sky)){margin-bottom:8px}
 #radio .say p{margin:0 0 10px;white-space:pre-wrap}#radio .say button{background:#2b232018;font:700 16px Grandstander,sans-serif}
 #radio article.new .say{box-shadow:0 0 0 4px var(--gold)}
 footer{position:relative;z-index:5;background:linear-gradient(#d8252e,#b8141f);color:#fff;padding:14px 14px calc(8px + env(safe-area-inset-bottom,0px))}

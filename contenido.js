@@ -28,28 +28,47 @@ const STOPS = [
   [0, 'Vigo', -8.72, 42.24, 'Bo Nadal', '¡Vuestra ciudad! Con tantas luces, los renos la encuentran a la primera.']
 ].map(([h, name, lon, lat, hi, fact]) => ({ h, name, at: [lon, lat], hi, fact }));
 
-// Mensajes de Papá Noel: [horas que faltan, texto]. {N} = todos los nombres, {A} y {B} = cada una
+// Mensajes de Papá Noel: [horas que faltan, texto, lugar, tiempo que hace, icono]. {N} = todos los nombres, {A} y {B} = cada una
 const RADIO = [
-  [12.95, '¡Ho, ho, ho! {N}, aquí Papá Noel desde el trineo. El saco está lleno y los renos, desayunados. Tengo que dar la vuelta al mundo, ¡pero voy hacia vosotras!'],
-  [11.2, 'Acabo de repartir en la playa. ¡Tengo arena hasta en la barba! {A}, ¿tú sabes hacer castillos de arena?'],
-  [9.6, 'Los renos han hecho una carrera por encima del monte Fuji. Ha ganado Rudolph por una nariz. {B}, seguro que tú también habrías apostado por él.'],
-  [8.2, 'Hemos cruzado una nube con forma de dinosaurio. Bailarín se ha asustado un poquito, pero ya está bien.'],
-  [6.8, '{A}, {B}: tengo una duda importante. ¿Qué villancico cantáis mejor? Cantadlo fuerte, que los renos tienen un oído finísimo.'],
-  [5.2, 'Una jirafa le ha dado un beso a Cometa. Ahora va colorado todo el rato y no hay quien lo pare.'],
-  [3.9, 'Acabo de ver las pirámides desde arriba. Parecen tres gorros de duende. {B}, ¿cuántos gorros de duende cabrían en vuestro salón?'],
-  [3.1, '¡Qué frío hace en Moscú! Se me ha congelado la punta de la barba y suena como una campanilla: tilín, tilín.'],
-  [2.65, 'Los renos han saludado a sus primos de Finlandia. {A}, me han preguntado cómo se dice «hola» en gallego. ¿Me ayudas a enseñarles?'],
-  [2.15, 'He revisado la lista dos veces. {A}: buena, curiosa y valiente. {B}: buena, lista y divertidísima. Todo en orden.'],
-  [1.75, 'Rudolph pide que penséis un nombre para una estrella que acabamos de descubrir. Tenéis que poneros de acuerdo las dos.'],
-  [1.25, '¡Uy! He hecho un poco de cosquillas a la torre Eiffel con los patines del trineo. No se lo contéis a nadie.'],
-  [.95, '¡Ya estoy en España! {N}, noto que el trineo corre más. Creo que los renos huelen el mar de Vigo.'],
-  [.65, 'He apagado la radio del trineo un momento para escuchar. ¿Eso que se oye sois vosotras riendo?'],
-  [.45, 'Veo el mar Cantábrico. Está un poco revuelto, pero mis renos son muy buenos marineros. Id haciendo un hueco en el sofá para esperarme.'],
-  [.3, '¡La Torre de Hércules! Ya estamos en Galicia. {A}, {B}, respirad hondo: queda muy, muy poco.'],
-  [.17, 'He pasado por encima de la catedral de Santiago en silencio, de puntillas. Bueno, de pezuñillas.'],
-  [.09, 'Veo las islas Cíes y las luces de Vigo. ¡Qué bonito está todo! Preparo el aterrizaje.'],
-  [.035, 'Busco un sitio amplio para el trineo… ¡Agarraos, renos! {N}, ¡ya casi estoy!']
-].map(([h, text], i) => ({ id: 'r' + i, h, text }));
+  [12.95, '¡Ho, ho, ho! {N}, aquí Papá Noel desde el trineo. El saco está lleno y los renos, desayunados. Tengo que dar la vuelta al mundo, ¡pero voy hacia vosotras!',
+    'El Polo Norte', 'noche polar con luna', 'luna'],
+  [11.2, 'Acabo de repartir en la playa. ¡Tengo arena hasta en la barba! {A}, ¿tú sabes hacer castillos de arena?',
+    'Volando hacia Sídney', 'noche de verano', 'luna'],
+  [9.7, 'Los renos han hecho una carrera por encima del monte Fuji. Ha ganado Rudolph por una nariz. {B}, seguro que tú también habrías apostado por él.',
+    'Sobre el monte Fuji', 'viento juguetón', 'viento'],
+  [8.2, 'Hemos cruzado una nube con forma de dinosaurio. Bailarín se ha asustado un poquito, pero ya está bien.',
+    'Volando hacia Manila', 'nubes con formas', 'nube'],
+  [6.8, '{A}, {B}: tengo una duda importante. ¿Qué villancico cantáis mejor? Cantadlo fuerte, que los renos tienen un oído finísimo.',
+    'Volando hacia Nueva Delhi', 'noche cálida y serena', 'luna'],
+  [4.7, 'Una jirafa le ha dado un beso a Cometa. Ahora va colorado todo el rato y no hay quien lo pare.',
+    'Nairobi', 'luna sobre la sabana', 'luna'],
+  [3.9, 'Acabo de ver las pirámides desde arriba. Parecen tres gorros de duende. {B}, ¿cuántos gorros de duende cabrían en vuestro salón?',
+    'Sobre las pirámides', 'noche fresca y clara', 'luna'],
+  [3.3, '¡Qué frío hace en Moscú! Se me ha congelado la punta de la barba y suena como una campanilla: tilín, tilín.',
+    'Moscú', 'nieva y hiela', 'nieve'],
+  [2.65, 'Los renos han saludado a sus primos de Finlandia. {A}, me han preguntado cómo se dice «hola» en gallego. ¿Me ayudas a enseñarles?',
+    'Saliendo de Helsinki', 'nieva flojito', 'nieve'],
+  [2.15, 'He revisado la lista dos veces. {A}: buena, curiosa y valiente. {B}: buena, lista y divertidísima. Todo en orden.',
+    'Saliendo de Berlín', 'niebla fina', 'niebla'],
+  [1.75, 'Rudolph pide que penséis un nombre para una estrella que acabamos de descubrir. Tenéis que poneros de acuerdo las dos.',
+    'Roma', 'noche estrellada', 'luna'],
+  [1.25, '¡Uy! He hecho un poco de cosquillas a la torre Eiffel con los patines del trineo. No se lo contéis a nadie.',
+    'Sobre la torre Eiffel', 'viento travieso', 'viento'],
+  [.95, '¡Ya estoy en España! {N}, noto que el trineo corre más. Creo que los renos huelen el mar de Vigo.',
+    'Barcelona', 'brisa del mar', 'viento'],
+  [.65, 'He apagado la radio del trineo un momento para escuchar. ¿Eso que se oye sois vosotras riendo?',
+    'Saliendo de Madrid', 'noche helada y quieta', 'luna'],
+  [.45, 'Veo el mar Cantábrico. Está un poco revuelto, pero mis renos son muy buenos marineros. Id haciendo un hueco en el sofá para esperarme.',
+    'Sobre el mar Cantábrico', 'viento y olas', 'viento'],
+  [.3, '¡La Torre de Hércules! Ya estamos en Galicia. {A}, {B}, respirad hondo: queda muy, muy poco.',
+    'Sobre la Torre de Hércules', 'nubes que se apartan', 'nube'],
+  [.17, 'He pasado por encima de la catedral de Santiago en silencio, de puntillas. Bueno, de pezuñillas.',
+    'Catedral de Santiago', 'niebla de puntillas', 'niebla'],
+  [.09, 'Veo las islas Cíes y las luces de Vigo. ¡Qué bonito está todo! Preparo el aterrizaje.',
+    'Sobre las islas Cíes', 'noche clara', 'luna'],
+  [.035, 'Busco un sitio amplio para el trineo… ¡Agarraos, renos! {N}, ¡ya casi estoy!',
+    'Llegando a Vigo', 'fresquito y en calma', 'luna']
+].map(([h, text, place, sky, icon], i) => ({ id: 'r' + i, h, text, place, sky, icon }));
 
 const MESSAGE = `Queridas {N}:
 

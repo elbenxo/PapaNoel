@@ -101,20 +101,33 @@ function drawTrip(s){
 
 // ---- Mensajes: los del viaje y los que mandan los padres
 let radioKey='',lastIds=null,toastT;
+// Hora a la que el trineo pasó por un punto. Antes del último cambio de hora se supone un viaje a ritmo constante desde la salida
+const timeAt=h=>{const c=live(),p=1-h/TRIP;if(p>=c.anchorP)return c.anchorAt+(p-c.anchorP)/(1-c.anchorP)*(c.arrival-c.anchorAt);const start=Math.min(christmas()-TRIP*H,c.anchorAt-H);return start+p/c.anchorP*(c.anchorAt-start)};
+const ago=t=>{const m=Math.floor((Date.now()-t)/60e3);return m<1?'ahora mismo':m<60?`hace ${m} min`:m<1440?`hace ${Math.floor(m/60)} h${m%60?` y ${m%60} min`:''}`:'hace '+(m<2880?'un día':Math.floor(m/1440)+' días')};
+const SKY={
+  nieve:[['path',{d:'M7 15a5 5 0 0 1 1-10 7 7 0 0 1 13 2 4 4 0 0 1 0 8Z',fill:'#8fb3c4'}],...[8,14,20].map((x,i)=>['circle',{cx:x,cy:i%2?25:20,r:2.2,fill:'#4d9cc0'}])],
+  sol:[['circle',{cx:14,cy:14,r:6.5,fill:'#f2a51e'}],['path',{d:'M14 1v4M14 23v4M1 14h4M23 14h4M5 5l3 3M20 20l3 3M5 23l3-3M20 8l3-3',stroke:'#f2a51e','stroke-width':2.5,'stroke-linecap':'round'}]],
+  luna:[['path',{d:'M18 3a11 11 0 1 0 7 15A9 9 0 0 1 18 3Z',fill:'#5b6fb5'}],['path',{d:'m23 4 1 3 3 1-3 1-1 3-1-3-3-1 3-1Z',fill:'#e0a526'}]],
+  nube:[['path',{d:'M7 21a5 5 0 0 1 1-10 7 7 0 0 1 13 2 4 4 0 0 1 0 8Z',fill:'#8fa9b5'}]],
+  viento:[['path',{d:'M2 10h15a3.500 3.500 0 1 0-3-5M2 15h21a3.500 3.500 0 1 1-3 5M2 20h10',stroke:'#4d8fa8','stroke-width':2.6,'stroke-linecap':'round',fill:'none'}]],
+  niebla:[['path',{d:'M3 8h17M7 13h18M3 18h15M9 23h14',stroke:'#8fa9b5','stroke-width':2.8,'stroke-linecap':'round'}]]};
 function drawRadio(open){
   const h=where(progress(live(),Date.now())).h,trip=RADIO.filter(m=>m.h>=h),n=trip.length;
   // Un mensaje de los padres se coloca tras los del viaje que ya habían llegado
-  const list=trip.map((m,i)=>({id:m.id,text:say(m.text),o:i+1})).concat(extra.map(m=>({id:'x'+m.t,text:m.text,o:(Number.isFinite(m.n)?m.n:n)+.5+(m.t%1e9)/1e10}))).sort((a,b)=>b.o-a.o);
+  const list=trip.map((m,i)=>({id:m.id,text:say(m.text),o:i+1,t:timeAt(m.h),place:m.place,sky:m.sky,icon:m.icon})).concat(extra.map(m=>({id:'x'+m.t,text:m.text,t:m.t,o:(Number.isFinite(m.n)?m.n:n)+.5+(m.t%1e9)/1e10}))).sort((a,b)=>b.o-a.o);
   const ids=list.map(m=>m.id),fresh=ids.filter(i=>!read.has(i));
   if(lastIds===null){if(!read.size)ids.slice(1).forEach(i=>read.add(i))}
   else if(ids.some(i=>!lastIds.has(i))&&!demo&&tab!=='radio'&&Date.now()<live().arrival){$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,12000);bells(5);try{navigator.vibrate?.(200)}catch{}}
   lastIds=new Set(ids);
-  const key=ids.join()+all();
+  const key=ids.join()+all()+live().anchorAt;
   if((open||tab==='radio')&&(open||key!==radioKey)){
-    radioKey=key;$('msgs').replaceChildren(...list.map(m=>{const a=el('article',read.has(m.id)?'':'new'),f=svg('svg',{class:'face',viewBox:'0 0 100 100','aria-hidden':'true'});f.append(svg('use',{href:'#face'}));const b=el('div','say');b.append(el('p','',m.text));const s=el('button');s.type='button';reader(s,m.text);b.append(s);a.append(f,b);return a}));
+    radioKey=key;$('msgs').replaceChildren(...list.map(m=>{const a=el('article',read.has(m.id)?'':'new'),f=svg('svg',{class:'face',viewBox:'0 0 100 100','aria-hidden':'true'});f.append(svg('use',{href:'#face'}));const b=el('div','say'),w=el('div','when'),c=el('span','clk',hhmm(m.t)),g=el('span','ago');g.dataset.t=m.t;w.append(c,g);b.append(w);
+      if(m.place){const l=el('div','sky');if(SKY[m.icon]){const i=svg('svg',{viewBox:'0 0 28 28','aria-hidden':'true'});for(const[tag,at]of SKY[m.icon])i.append(svg(tag,at));l.append(i)}l.append(el('span','',m.place+(m.sky?', '+m.sky:'')));b.append(l)}
+      b.append(el('p','',m.text));const s=el('button');s.type='button';reader(s,m.text);b.append(s);a.append(f,b);return a}));
     if(!list.length)$('msgs').append(el('p','','Papá Noel aún está cargando el trineo. En cuanto despegue, os escribirá aquí.'));
     ids.forEach(i=>read.add(i));store(KEYS,[...read]);
   }
+  if(tab==='radio')for(const g of $('msgs').querySelectorAll('.ago')){const x=ago(+g.dataset.t);if(g.textContent!==x)g.textContent=x}
   const left=ids.filter(i=>!read.has(i)).length;$('badge').hidden=!left;set('badge',String(left||''));
 }
 $('toast').onclick=()=>go('radio');
