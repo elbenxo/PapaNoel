@@ -1,11 +1,16 @@
 # Radar de Papá Noel
 
-Página que muestra a Papá Noel volando hacia Vigo, con cuenta atrás y una carta al llegar.
+Papá Noel vuela en 3D por el mundo hasta Vigo, con cuenta atrás, mensajes, juegos, aterrizaje y una carta final.
 
-- `index.html`: la página completa.
-- `tierra.json`: costas de Natural Earth (dominio público), a escala 1:110m y 1:10m para Europa occidental.
+- `index.html`: estructura y estilos.
+- `app.js`: reloj del viaje, pestañas, mensajes, carta y taller secreto.
+- `contenido.js`: paradas, curiosidades, mensajes y carta por defecto.
+- `escena.js`: globo 3D y aterrizaje en Vigo (three.js).
+- `juegos.js`: sala de juegos.
+- `noche.jpg`: luces nocturnas de la Tierra (NASA, a través de three-globe).
+- `tierra.json`: costas de Natural Earth (dominio público).
 
-**Taller secreto:** mantén pulsada la luna 3 segundos para cambiar la hora, el lugar o la carta, y para ensayar la llegada.
+**Taller secreto:** mantén pulsada la luna 3 segundos para cambiar la hora, los nombres, el lugar o la carta, mandar un mensaje de Papá Noel en directo o ensayar la llegada.
 
 Publicada como artefacto de Claude, los cambios se comparten entre dispositivos. En cualquier otro servidor solo valen en el móvil donde se hacen.
 

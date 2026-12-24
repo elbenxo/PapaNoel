@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <title>Radar de Papá Noel</title>
-<meta name="claude:search" content="Radar de Papá Noel: un globo terráqueo nevado de noche donde se ve volar el trineo hacia Vigo, con cuenta atrás, próxima parada y kilómetros que faltan. Al llegar aparece una carta de Papá Noel. Rastreador de Santa Claus en directo, Santa tracker.">
+<meta name="claude:search" content="Radar de Papá Noel: un globo terráqueo 3D de noche, con luces de ciudades y auroras, donde vuela el trineo hacia Vigo. Tiene cuenta atrás, álbum de paradas, mensajes de Papá Noel, sala de juegos y un aterrizaje final con carta. Rastreador de Santa Claus, Santa tracker para niñas.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a2c38">
+<meta name="theme-color" content="#061722">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&family=Patrick+Hand&display=swap">
 <style>
-:root{color-scheme:dark;--night:#0a2c38;--sea:#176074;--snow:#f3f7f2;--red:#d92b2f;--paper:#fbf5e6;--ink:#2b2320}
-*{box-sizing:border-box;min-width:0}
+:root{color-scheme:dark;--night:#061722;--snow:#f3f7f2;--red:#d3222b;--gold:#ffd257;--paper:#fbf5e6;--ink:#2b2320}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--night);color:var(--snow);font:500 17px/1.45 Grandstander,"Trebuchet MS",sans-serif;overflow:hidden}
 button,input,textarea{font:inherit;color:inherit}
@@ -17,262 +17,126 @@ button{min-height:44px;border:0;border-radius:14px;padding:8px 16px;cursor:point
 button.main{background:var(--red);color:#fff}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
-#app{height:100%;display:flex;flex-direction:column;position:relative}
-header{position:relative;z-index:2;padding:calc(16px + env(safe-area-inset-top,0px)) 88px 0 20px;pointer-events:none}
-h1{margin:0;font-size:clamp(28px,7.5vw,44px);line-height:1.05;font-weight:800;text-wrap:balance}
-#moon{position:absolute;z-index:3;right:18px;top:calc(16px + env(safe-area-inset-top,0px));width:58px;height:58px;min-height:0;padding:0;border-radius:50%;background:radial-gradient(circle at 36% 34%,#fffdf2 0 45%,#e8e3cf 100%);touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
-#stage{flex:1;position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
-canvas{position:absolute;inset:0;width:100%;height:100%}
-#sleigh{position:absolute;left:0;top:0;width:176px;height:80px;margin:-62px 0 0 -88px;padding:0;background:none;border-radius:20px;will-change:transform}
-#sleigh svg{width:100%;height:100%;overflow:visible;display:block;animation:bob 2.4s ease-in-out infinite alternate}
-#ho{position:absolute;left:50%;bottom:100%;translate:-50% 0;background:#fff;color:var(--red);font-weight:800;font-size:20px;padding:6px 16px;border-radius:20px;white-space:nowrap}
-@keyframes bob{from{transform:translateY(-4px) rotate(-2deg)}to{transform:translateY(4px) rotate(2deg)}}
-footer{position:relative;z-index:2;background:var(--red);color:#fff;padding:16px 20px calc(16px + env(safe-area-inset-bottom,0px))}
-footer::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 9px);height:20px;background:radial-gradient(circle at 16px 12px,var(--snow) 0 11px,transparent 11.5px) 0 0/28px 20px repeat-x}
-.in{max-width:720px;margin:auto;padding-top:6px}
-#now{margin:0;font-weight:700;font-size:20px;line-height:1.2;min-height:1.2em}
-#clock{font-weight:800;font-size:clamp(46px,14vw,76px);line-height:1.1;font-variant-numeric:tabular-nums}
-#facts{display:flex;flex-wrap:wrap;gap:2px 20px;margin:0}
-#facts b{font-weight:800}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-footer button{background:#0000002e}
-footer button.main{background:#fff;color:var(--red)}
-.over{position:fixed;inset:0;z-index:10;overflow-y:auto;background:#0a2c38d9;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));display:grid;place-items:center}
-#letter article{position:relative;width:100%;max-width:540px;background:var(--paper);color:var(--ink);border-radius:6px;padding:34px 26px 26px;font:22px/1.4 "Patrick Hand",cursive;animation:drop .9s cubic-bezier(.2,.9,.3,1.1)}
-#letter article::before{content:"";position:absolute;inset:0 0 auto;height:12px;border-radius:6px 6px 0 0;background:repeating-linear-gradient(115deg,var(--red) 0 16px,#fff 16px 32px)}
-#letter h2{margin:4px 0 12px;font:800 32px/1.05 Grandstander,sans-serif;color:var(--red)}
+#app{height:100%;display:flex;flex-direction:column}
+main{flex:1;position:relative;min-height:0}
+#scene,#scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+header{position:absolute;z-index:2;inset:0 0 auto;padding:calc(14px + env(safe-area-inset-top,0px)) 92px 30px 18px;pointer-events:none;background:linear-gradient(#061722d9,#06172200)}
+h1{margin:0;font-size:clamp(24px,6.6vw,40px);line-height:1.05;font-weight:800;text-wrap:balance}
+#moon{position:absolute;z-index:3;right:16px;top:calc(14px + env(safe-area-inset-top,0px));width:58px;height:58px;min-height:0;padding:0;border-radius:50%;background:radial-gradient(circle at 30% 62%,#d9d2ba 0 9%,#0000 10%),radial-gradient(circle at 64% 34%,#dcd5be 0 12%,#0000 13%),radial-gradient(circle at 66% 72%,#e0d9c3 0 7%,#0000 8%),radial-gradient(circle at 36% 34%,#fffdf2 0 45%,#e8e3cf 100%);box-shadow:0 0 34px #dff3ff80;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#tools{position:absolute;z-index:2;right:12px;bottom:26px;display:grid;gap:8px;justify-items:end}
+#tools button{background:#061722c9;border:2px solid #ffffff38;font-size:15px;padding:6px 14px}
+#toast{position:absolute;z-index:4;left:12px;right:12px;bottom:26px;margin:auto;max-width:440px;display:flex;gap:12px;align-items:center;text-align:left;background:var(--paper);color:var(--ink);border-radius:20px;padding:12px 16px;box-shadow:0 8px 30px #0008;animation:pop .5s cubic-bezier(.2,1.5,.4,1)}
+#toast svg{width:54px;flex:none}
+@keyframes pop{from{transform:translateY(60px) scale(.8);opacity:0}}
+section{position:absolute;inset:0;z-index:3;overflow-y:auto;background:var(--night);padding:calc(18px + env(safe-area-inset-top,0px)) 16px 44px}
+section>*{max-width:680px;margin-inline:auto}
+h2{margin:0 0 14px;font-size:28px;line-height:1.05;font-weight:800}
+#trip ol{list-style:none;padding:0;display:grid;gap:12px}
+#trip li{display:grid;grid-template-columns:78px minmax(0,1fr);gap:14px;align-items:center;padding:12px;border-radius:20px;background:#0d2a38}
+#trip li.now{background:var(--red)}#trip li.next{background:#17465a}
+#trip li.far .txt{opacity:.75}
+#trip h3{margin:0;font-size:20px;line-height:1.1}#trip p{margin:4px 0 0;font-size:16px;line-height:1.35}
+#trip p.hi{color:var(--gold);font-weight:700;margin:2px 0 0}
+#trip svg{width:78px;height:78px;transform:rotate(-7deg)}#trip li:nth-child(3n) svg{transform:rotate(6deg)}
+#radio article{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;margin-bottom:16px;align-items:start}
+#radio svg.face{width:56px}
+#radio .say{background:var(--paper);color:var(--ink);border-radius:6px 22px 22px 22px;padding:14px 16px;font:21px/1.35 "Patrick Hand",cursive;overflow-wrap:anywhere}
+#radio .say p{margin:0 0 10px;white-space:pre-wrap}#radio .say button{background:#2b232018;font:700 16px Grandstander,sans-serif}
+#radio article.new .say{box-shadow:0 0 0 4px var(--gold)}
+footer{position:relative;z-index:5;background:linear-gradient(#d8252e,#b8141f);color:#fff;padding:14px 14px calc(8px + env(safe-area-inset-bottom,0px))}
+footer::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 9px);height:20px;background:radial-gradient(circle at 16px 12px,var(--snow) 0 11px,transparent 11.5px) 0 0/28px 20px repeat-x;pointer-events:none}
+.in{max-width:680px;margin:auto}
+.big{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:center}
+#now{margin:0;font-weight:700;font-size:18px;line-height:1.15}
+#facts{margin:2px 0 0;font-size:15px;line-height:1.25}
+#clock{grid-row:1/3;grid-column:2;font-weight:800;font-size:clamp(34px,10.5vw,60px);line-height:1;font-variant-numeric:tabular-nums}
+#open{width:100%;margin-top:8px;background:#fff;color:var(--red);font-size:20px;animation:beat 1s infinite alternate}
+@keyframes beat{to{transform:scale(1.03)}}
+nav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin-top:10px}
+nav button{position:relative;display:grid;justify-items:center;gap:1px;padding:5px 2px;font-size:14px;line-height:1.15;background:#0000}
+nav svg{width:28px;height:28px}
+nav button[aria-pressed=true]{background:#5e0911}
+#badge{position:absolute;top:0;left:calc(50% + 8px);min-width:22px;height:22px;border-radius:11px;background:var(--gold);color:#3a1200;font-size:14px;line-height:23px;padding:0 6px}
+.over{position:fixed;inset:0;z-index:10;overflow-y:auto;background:#061722b8;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));display:grid;place-items:center}
+#envelope{width:min(330px,86vw);padding:0;background:none;display:grid;gap:14px;justify-items:center;font-size:22px;animation:drop 1.4s cubic-bezier(.3,1.3,.5,1)}
+#envelope svg{width:100%;filter:drop-shadow(0 12px 24px #000a);animation:sway 2.2s ease-in-out infinite alternate}
+#envelope span{background:var(--red);border-radius:18px;padding:10px 22px}
+@keyframes sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+#letter article{position:relative;width:100%;max-width:560px;background:var(--paper);color:var(--ink);border-radius:6px;padding:34px 24px 26px;font:22px/1.4 "Patrick Hand",cursive;animation:open .7s cubic-bezier(.2,1.2,.4,1)}
+#letter article::before,#letter article::after{content:"";position:absolute;left:0;right:0;height:12px;background:repeating-linear-gradient(115deg,var(--red) 0 16px,#fff 16px 32px)}
+#letter article::before{top:0;border-radius:6px 6px 0 0}#letter article::after{bottom:0;border-radius:0 0 6px 6px}
+#letter h2{margin:4px 0 12px;font-size:32px;font-family:Grandstander,sans-serif;color:var(--red)}
 #text{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 18px}
-#letter button{font-family:Grandstander,sans-serif;font-size:17px}
-@keyframes drop{from{transform:translateY(-60vh) rotate(-8deg)}}
+#letter article button{font:700 17px Grandstander,sans-serif}#letter article button:not(.main){background:#2b232018}
+@keyframes drop{from{transform:translateY(-90vh) rotate(-25deg)}}
+@keyframes open{from{transform:scaleY(.1);opacity:0}}
+.row{display:flex;flex-wrap:wrap;gap:10px}
 #panel form{width:100%;max-width:520px;background:#fff;color:#1d2b30;border-radius:18px;padding:20px;display:grid;gap:14px;color-scheme:light}
-#panel h2{margin:0;font-size:24px;line-height:1.1}
-#panel p{margin:0;font-size:15px}
+#panel h2{font-size:24px;margin:0}#panel p{margin:0;font-size:15px}
 #panel label{display:grid;gap:4px;font-weight:700;font-size:15px}
 #panel input,#panel textarea{width:100%;min-height:46px;font-size:16px;font-weight:500;padding:10px;border:2px solid #9fb3b8;border-radius:10px;background:#fff}
-#panel textarea{min-height:200px;resize:vertical}
-#panel .row{margin:0}#panel button{background:#e1eaec}#panel button.main{background:var(--red)}
+#message{min-height:200px;resize:vertical}#panel button{background:#e1eaec}#panel button.main{background:var(--red)}
+#panel fieldset{border:0;border-radius:14px;background:#fff1d0;margin:0;padding:14px;display:grid;gap:10px}
 #panel :focus-visible{outline-color:#176074}
-@media(max-height:560px){header{position:absolute}footer .row{margin-top:4px}#clock{font-size:36px}}
+@media(max-height:560px){header{padding-bottom:10px}nav svg{display:none}#facts{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="face" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#17465a"/><path d="M17 56Q14 98 50 98 86 98 83 56Z" fill="#fff"/><path d="M50 98Q86 98 83 56L74 58Q74 88 50 98Z" fill="#d9e6e8"/><circle cx="50" cy="52" r="25" fill="#f5c6a2"/><path d="M24 58Q30 94 50 94 70 94 76 58 64 66 50 62 36 66 24 58Z" fill="#fff"/><circle cx="41" cy="50" r="3.200" fill="#26180f"/><circle cx="59" cy="50" r="3.200" fill="#26180f"/><circle cx="34" cy="57" r="5" fill="#ee9c86"/><circle cx="66" cy="57" r="5" fill="#ee9c86"/><circle cx="50" cy="57" r="5" fill="#e58a72"/><path d="M50 63Q40 58 33 68 44 74 50 66 56 74 67 68 60 58 50 63Z" fill="#eef4f4"/><path d="M43 73Q50 80 57 73Z" fill="#b8323a"/><path d="M22 38Q26 6 58 8 82 10 90 36 80 28 74 30L78 40Z" fill="#d3222b"/><path d="M58 8Q82 10 90 36 80 28 74 30L77 38 66 38Q70 20 58 8Z" fill="#a51520"/><rect x="18" y="33" width="63" height="13" rx="6.500" fill="#fff"/><circle cx="90" cy="38" r="8" fill="#fff"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#2c8aa0"/><path d="M8 8Q14 5 16 9 14 14 9 15 5 14 4 13 5 10 8 8ZM18 14Q26 11 28 16 27 23 21 26 17 21 18 14Z" fill="#f3f7f2"/><path d="M3 21Q16 27 29 10" stroke="#ffd257" stroke-width="2.500" fill="none" stroke-linecap="round" stroke-dasharray="1 4"/></symbol>
+  <symbol id="i-trip" viewBox="0 0 32 32"><path d="M4 7l8-3 8 3 8-3v21l-8 3-8-3-8 3Z" fill="#f3f7f2"/><path d="M12 4v21M20 7v21" stroke="#9fb9be" stroke-width="1.500"/><path d="M8 20Q14 11 23 13" stroke="#2c8aa0" stroke-width="2.500" fill="none" stroke-dasharray="3 3"/><path d="M23 7a4 4 0 0 1 4 4q0 3-4 7-4-4-4-7a4 4 0 0 1 4-4Z" fill="#ff5a55"/></symbol>
+  <symbol id="i-game" viewBox="0 0 32 32"><rect x="4" y="13" width="24" height="15" rx="2" fill="#3aa865"/><path d="M16 13h12v13a2 2 0 0 1-2 2H16Z" fill="#2c8a50"/><rect x="2" y="9" width="28" height="6" rx="2" fill="#4cc27a"/><path d="M13.500 9h5v19h-5Z" fill="#ffd257"/><path d="M16 9Q8 9 8 5q1-4 5-1 3 2 3 5 0-3 3-5 4-3 5 1 0 4-8 4Z" fill="#ffd257"/></symbol>
+  <g id="i-gift"><rect x="-14" y="-10" width="28" height="22" rx="2"/><path d="M-3-10h6v22h-6ZM-14-3h28v5h-28Z" fill="#fff"/><path d="M0-10q-14 1-11-7 6-4 11 7 5-11 11-7 3 8-11 7" fill="#fff"/></g>
+</defs></svg>
+
 <div id="app">
-  <header><h1 id="title">Papá Noel viene hacia Vigo</h1></header>
-  <button id="moon" type="button" aria-label="Luna"></button>
-  <div id="stage">
-    <canvas id="map" aria-hidden="true"></canvas>
-    <button id="sleigh" type="button" aria-label="Saludar a Papá Noel"><span id="ho" hidden>¡Ho, ho, ho!</span>
-      <svg viewBox="0 0 220 100" id="art" aria-hidden="true">
-        <defs>
-          <g id="deer">
-            <path d="M14 58 L4 78 M20 60 L16 82 M44 58 L54 76 M40 60 L42 82" stroke="#6e4326" stroke-width="5" stroke-linecap="round" fill="none"/>
-            <ellipse cx="29" cy="51" rx="21" ry="11" fill="#9a6338"/>
-            <path d="M9 53a21 11 0 0 0 40 2q-20 6-40-2z" fill="#7c4d2a"/>
-            <path d="M40 52 L47 28 L57 32 L51 54z" fill="#9a6338"/>
-            <ellipse cx="57" cy="28" rx="12" ry="7.500" fill="#a86d3f" transform="rotate(14 57 28)"/>
-            <path d="M50 21 Q44 12 47 2 M47 12 L39 7 M53 20 Q55 10 62 4 M56 11 L52 3" stroke="#e8d3ad" stroke-width="3" stroke-linecap="round" fill="none"/>
-            <circle cx="58" cy="26" r="1.800" fill="#1d1512"/>
-            <path d="M43 42 L54 46" stroke="#d92b2f" stroke-width="5"/><circle cx="49" cy="47" r="3" fill="#ffd257"/>
-            <path d="M8 47q-6-2-6-7 6 0 9 5z" fill="#fff"/>
-          </g>
-        </defs>
-        <path d="M78 52 Q120 62 192 44" stroke="#ffd257" stroke-width="2" fill="none"/>
-        <use href="#deer" x="92" y="6"/><use href="#deer" x="148" y="0"/>
-        <circle cx="217" cy="31" r="5" fill="#ff3b3b"/>
-        <path d="M14 46 Q4 14 28 16 Q46 12 46 46z" fill="#8a5a34"/><path d="M22 18 q6 6 12-1" stroke="#ffd257" stroke-width="3" fill="none"/>
-        <rect x="6" y="28" width="14" height="16" fill="#2b9aa8"/><path d="M13 28v16M6 35h14" stroke="#fff" stroke-width="2.500"/>
-        <path d="M42 56 Q40 30 56 30 Q72 32 71 56z" fill="#d92b2f"/>
-        <path d="M58 40 L80 48" stroke="#d92b2f" stroke-width="8" stroke-linecap="round"/><circle cx="81" cy="48" r="4.500" fill="#fff"/>
-        <circle cx="58" cy="22" r="10" fill="#f3c7a5"/>
-        <path d="M49 24 Q50 42 62 40 Q71 36 68 24 Q59 29 49 24z" fill="#fff"/>
-        <circle cx="62" cy="21" r="1.500" fill="#1d1512"/><circle cx="67.500" cy="23" r="2.200" fill="#e58a72"/>
-        <path d="M47 16 Q52 0 36 4 Q46 -6 58 0 Q68 6 69 15z" fill="#d92b2f"/><rect x="45" y="13" width="26" height="6" rx="3" fill="#fff"/><circle cx="36" cy="5" r="4.500" fill="#fff"/>
-        <path d="M2 40 Q6 48 20 46 L62 48 Q74 50 80 40 Q90 34 88 46 Q84 74 64 74 L24 74 Q6 70 2 40z" fill="#b91f2a"/>
-        <path d="M8 58 Q14 74 26 74 L64 74 Q78 73 84 58 Q46 68 8 58z" fill="#8e1521"/>
-        <path d="M3 42 Q7 50 20 48 L62 50 Q75 52 81 42" stroke="#ffd257" stroke-width="3" fill="none"/>
-        <path d="M26 74v10M62 74v10M8 84 H80 Q96 84 94 70" stroke="#ffd257" stroke-width="4" stroke-linecap="round" fill="none"/>
-      </svg>
-    </button>
-  </div>
+  <main>
+    <div id="scene"><canvas id="map" aria-hidden="true"></canvas></div>
+    <header><h1 id="title">¡Papá Noel ya viene!</h1></header>
+    <button id="moon" type="button" aria-label="Luna"></button>
+    <div id="tools"><button id="view" type="button">Ver el planeta</button><button id="music" type="button" aria-pressed="false">Poner música</button></div>
+    <button id="toast" type="button" hidden><svg viewBox="0 0 100 100"><use href="#face"/></svg><span>¡Mensaje nuevo de Papá Noel! Toca para leerlo.</span></button>
+    <section id="trip" hidden><h2>El viaje del trineo</h2><ol id="stops"></ol></section>
+    <section id="radio" hidden><h2>Mensajes de Papá Noel</h2><div id="msgs"></div></section>
+    <section id="play" hidden></section>
+  </main>
   <footer><div class="in">
-    <p id="now" aria-live="polite">Buscando el trineo…</p>
-    <div id="clock" role="timer">--:--:--</div>
-    <p id="facts"></p>
-    <div class="row"><button id="open" class="main" type="button" hidden>Leer la carta</button><button id="bells" type="button">Encender los cascabeles</button></div>
+    <div class="big"><p id="now" aria-live="polite">Buscando el trineo…</p><p id="facts"></p><div id="clock" role="timer">--:--:--</div></div>
+    <button id="open" type="button" hidden>Leer la carta de Papá Noel</button>
+    <nav id="tabs" aria-label="Secciones">
+      <button type="button" data-t="scene" aria-pressed="true"><svg><use href="#i-radar"/></svg>Trineo</button>
+      <button type="button" data-t="trip" aria-pressed="false"><svg><use href="#i-trip"/></svg>Viaje</button>
+      <button type="button" data-t="radio" aria-pressed="false"><svg viewBox="0 0 100 100"><use href="#face"/></svg>Mensajes<span id="badge" hidden></span></button>
+      <button type="button" data-t="play" aria-pressed="false"><svg><use href="#i-game"/></svg>Jugar</button>
+    </nav>
   </div></footer>
 </div>
 
-<div id="letter" class="over" role="dialog" aria-modal="true" aria-labelledby="lt" hidden><article>
-  <h2 id="lt">¡Ya he llegado!</h2><p id="text"></p><button id="close" class="main" type="button">¡A buscar los regalos!</button>
-</article></div>
+<div id="letter" class="over" role="dialog" aria-modal="true" aria-labelledby="lt" hidden>
+  <button id="envelope" type="button"><svg viewBox="0 0 300 210" aria-hidden="true"><rect width="300" height="210" rx="10" fill="#f4e6c6"/><path d="M0 12 118 118 0 204Z" fill="#ead7ae"/><path d="M300 12 182 118 300 204Z" fill="#ead7ae"/><path d="M4 207 150 92 296 207Z" fill="#fbf2dc"/><path d="M3 5 150 132 297 5Z" fill="#efdcb2"/><path d="M3 5 150 126 297 5Z" fill="#fff8e6"/><circle cx="150" cy="116" r="33" fill="#a51520"/><path d="M150 82q10-3 14 6 10-1 12 9 9 4 6 14 7 7 0 15 2 10-8 13-2 10-13 9-6 8-15 3-9 4-14-4-11 1-13-9-9-4-7-13-7-8 1-15-2-10 8-13 3-10 14-8 7-9 15-7Z" fill="#d3222b"/><path d="m150 96 5 13 14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1Z" fill="#ffd257"/></svg><span>Tocad el sobre para abrirlo</span></button>
+  <article hidden><h2 id="lt">¡Ya he llegado!</h2><p id="text"></p><div class="row"><button id="close" class="main" type="button">¡A buscar los regalos!</button><button id="readit" type="button">Escuchar</button></div></article>
+</div>
 
 <div id="panel" class="over" role="dialog" aria-modal="true" aria-labelledby="pt" hidden><form id="form">
   <h2 id="pt">Taller secreto de los padres</h2>
   <p id="status" role="status"></p>
   <label for="arrival">Hora de llegada<input id="arrival" type="datetime-local" required></label>
   <div class="row" id="quick"><button type="button" data-m="-15">−15 min</button><button type="button" data-m="-5">−5 min</button><button type="button" data-m="5">+5 min</button><button type="button" data-m="15">+15 min</button><button type="button" data-m="30">+30 min</button></div>
-  <label for="place">Lugar que se muestra<input id="place" maxlength="60"></label>
-  <label for="message">Carta de Papá Noel<textarea id="message" maxlength="2000"></textarea></label>
+  <label for="kids">Nombres, separados por comas<input id="kids" maxlength="80" autocomplete="off"></label>
+  <label for="place">Lugar donde aterriza<input id="place" maxlength="60"></label>
+  <label for="message">Carta de Papá Noel<textarea id="message" maxlength="3000"></textarea></label>
   <button class="main" type="submit">Guardar</button>
-  <div class="row"><button type="button" id="soon">Que llegue en 1 minuto</button><button type="button" id="demo">Ensayar la llegada (30 s)</button><button type="button" id="exit">Cerrar</button></div>
+  <fieldset><label for="live">Mandar ahora un mensaje de Papá Noel<textarea id="live" rows="3" maxlength="500"></textarea></label><button type="button" id="send">Mandar mensaje</button><p>Les llega al momento, como si lo escribiera él.</p></fieldset>
+  <div class="row"><button type="button" id="soon">Que llegue en 1 minuto</button><button type="button" id="demo">Ensayar la llegada (45 s)</button><button type="button" id="exit">Cerrar</button></div>
   <p>El ensayo solo se ve en este móvil y no cambia la hora guardada.</p>
 </form></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
-<script>
-{
-const $=id=>document.getElementById(id), H=3600e3, TRIP=13, KEY='papanoel-viaje';
-const HOME=[-8.72,42.24];
-// Horas que faltan para llegar a Vigo, parada, longitud, latitud
-const STOPS=[[13,'el Polo Norte',170,88],[12.3,'Kiritimati',-157.4,1.9],[11.6,'Auckland',174.8,-36.8],[10.8,'Sídney',151.2,-33.9],[10,'Tokio',139.7,35.7],[9.3,'Seúl',127,37.6],[8.7,'Pekín',116.4,39.9],[7.9,'Manila',121,14.6],[7.2,'Bangkok',100.5,13.8],[6.4,'Nueva Delhi',77.2,28.6],[5.6,'Dubái',55.3,25.2],[4.8,'Nairobi',36.8,-1.3],[4.1,'El Cairo',31.2,30],[3.4,'Moscú',37.6,55.8],[2.8,'Helsinki',24.9,60.2],[2.3,'Berlín',13.4,52.5],[1.8,'Roma',12.5,41.9],[1.35,'París',2.35,48.85],[1,'Barcelona',2.17,41.39],[.72,'Madrid',-3.7,40.42],[.5,'Bilbao',-2.93,43.26],[.33,'A Coruña',-8.4,43.36],[.2,'Santiago',-8.54,42.88],[.1,'las islas Cíes',-8.9,42.22],[0,'Vigo',...HOME]]
-  .map(([h,name,x,y])=>({h,name,at:[x,y]}));
-const MESSAGE=`Queridas niñas:
-
-Ya he pasado por vuestra casa y os he dejado los regalos. ¡Pero los he escondido! Ahora os toca encontrarlos.
-
-Os doy una pista: el trineo es muy grande y los renos necesitan mucho sitio para aterrizar. Buscad por donde haya terrazas, donde haya podido aparcar.
-
-¡Feliz Navidad! Ho, ho, ho.
-
-Papá Noel`;
-// 25 de diciembre a las 00:00 en España (23:00 UTC del 24)
-const christmas=()=>Date.UTC(new Date().getFullYear(),11,24,23);
-const clean=d=>{
-  const arrival=Number.isFinite(d?.arrival)?d.arrival:christmas(), ok=Number.isFinite(d?.anchorAt)&&Number.isFinite(d?.anchorP);
-  return{arrival,anchorAt:ok?d.anchorAt:arrival-TRIP*H,anchorP:ok?d.anchorP:0,place:typeof d?.place==='string'?d.place:'Vigo',message:typeof d?.message==='string'&&d.message.trim()?d.message:MESSAGE};
-};
-let cfg=clean(null),demo=null,doc=null,shared=false,wasIn=null,seen=false;
-try{cfg=clean(JSON.parse(localStorage.getItem(KEY)))}catch{}
-const live=()=>demo||cfg;
-const progress=(c,t)=>t>=c.arrival?1:Math.max(0,Math.min(1,c.anchorP+(1-c.anchorP)*(t-c.anchorAt)/(c.arrival-c.anchorAt)));
-
-function where(p){
-  const h=TRIP*(1-p);
-  let i=STOPS.findIndex(s=>s.h<=h); if(i<1)i=1;
-  const a=STOPS[i-1],b=STOPS[i],f=(a.h-h)/(a.h-b.h),fly=Math.max(0,(f-.25)/.75),e=fly*fly*(3-2*fly);
-  return{h,i,a,b,flying:fly>0,pos:d3.geoInterpolate(a.at,b.at)(e)};
-}
-
-// ---- Mapa
-const cv=$('map'),cx=cv.getContext('2d'),stage=$('stage'),still=matchMedia('(prefers-reduced-motion:reduce)');
-let W=0,HT=0,land=null,view=null,zoom=1,drag=null,off=[0,0],offT=0;
-fetch('tierra.json').then(r=>r.json()).then(j=>land=j).catch(()=>{});
-const sizer=new ResizeObserver(()=>{const d=Math.min(2,devicePixelRatio||1);W=stage.clientWidth;HT=stage.clientHeight;cv.width=W*d;cv.height=HT*d;cx.setTransform(d,0,0,d,0,0)});sizer.observe(stage);
-const proj=d3.geoOrthographic().clipAngle(90).precision(.4),path=d3.geoPath(proj,cx),grid=d3.geoGraticule10();
-const stars=d3.range(90).map(()=>[Math.random(),Math.random(),Math.random()*1.3+.4]),flakes=d3.range(45).map(()=>[Math.random(),Math.random(),Math.random()*2+1]);
-const zoomFor=h=>h>2.5?1:h>1?1+(2.5-h)*2:h>.33?4*Math.pow(4,(1-h)/.67):16*Math.pow(4,(.33-h)/.33);
-function shape(o,fill,stroke,w){cx.beginPath();path(o);if(fill){cx.fillStyle=fill;cx.fill()}if(stroke){cx.strokeStyle=stroke;cx.lineWidth=w;cx.stroke()}}
-function label(txt,x,y){cx.font='700 15px Grandstander,sans-serif';cx.textAlign='center';cx.lineJoin='round';cx.strokeStyle='#0a2c38';cx.lineWidth=5;cx.strokeText(txt,x,y);cx.fillStyle='#fff';cx.fillText(txt,x,y)}
-function draw(s,dt){
-  const k=still.matches?1:1-Math.exp(-dt*1.6);
-  view=view?d3.geoInterpolate(view,s.pos)(k):s.pos; if(view.some(isNaN))view=s.pos;
-  zoom*=Math.pow(zoomFor(s.h)/zoom,k);
-  if(!drag&&Date.now()-offT>3500){off[0]*=1-k;off[1]*=1-k}
-  const R=Math.min(W*.47,HT*.46)*zoom,X=W/2,Y=HT/2;
-  proj.scale(R).translate([X,Y]).rotate([-view[0]+off[0],Math.max(-90,Math.min(90,-view[1]+off[1]))]).clipExtent([[-20,-20],[W+20,HT+20]]);
-  cx.fillStyle='#0a2c38';cx.fillRect(0,0,W,HT);
-  cx.fillStyle='#fff';for(const[a,b,r]of stars){cx.globalAlpha=.75;cx.beginPath();cx.arc(a*W,b*HT,r,0,7);cx.fill()}cx.globalAlpha=1;
-  if(zoom<4){const g=cx.createRadialGradient(X,Y,R*.97,X,Y,R*1.14);g.addColorStop(0,'#7fe0c899');g.addColorStop(1,'#7fe0c800');cx.fillStyle=g;cx.beginPath();cx.arc(X,Y,R*1.14,0,7);cx.fill()}
-  const sea=cx.createLinearGradient(0,Y-Math.min(R,HT/2),0,Y+Math.min(R,HT/2));sea.addColorStop(0,'#207489');sea.addColorStop(1,'#124c60');
-  shape({type:'Sphere'},sea);
-  if(zoom<8)shape(grid,null,'#ffffff1c',1);
-  if(land)shape(zoom>5?land.near:land.world,'#eef4ee','#a9cdd0',zoom>5?2:1);
-  const trail=STOPS.slice(Math.max(0,s.i-7),s.i).map(q=>q.at).concat([s.pos]);
-  cx.setLineDash([2,8]);cx.lineCap='round';shape({type:'LineString',coordinates:trail},null,'#d92b2f',4);cx.setLineDash([]);
-  const c=proj.invert([X,Y]),vis=q=>d3.geoDistance(q,c)<1.45;
-  STOPS.slice(1,s.i).forEach(q=>{if(!vis(q.at))return;const[x,y]=proj(q.at);cx.fillStyle='#d92b2f';cx.beginPath();cx.arc(x,y,4,0,7);cx.fill()});
-  const P=proj(s.pos);
-  if(s.b.h&&vis(s.b.at)){const[x,y]=proj(s.b.at);cx.fillStyle='#fff';cx.strokeStyle='#d92b2f';cx.lineWidth=3;cx.beginPath();cx.arc(x,y,6,0,7);cx.fill();cx.stroke();if(Math.hypot(x-P[0],y-P[1])>50)label(s.b.name.replace(/^(el|las) /,''),x,y+24)}
-  if(vis(HOME)){const[x,y]=proj(HOME);cx.fillStyle='#d92b2f';cx.beginPath();cx.moveTo(x-13,y-10);cx.lineTo(x,y-22);cx.lineTo(x+13,y-10);cx.fill();cx.fillStyle='#ffd257';cx.fillRect(x-9,y-10,18,12);cx.fillStyle='#7c4d2a';cx.fillRect(x-3,y-6,6,8);if(zoom>3||Math.hypot(x-P[0],y-P[1])>150)label('Vuestra casa',x,y+20)}
-  if(!still.matches){cx.fillStyle='#fff';cx.globalAlpha=.8;for(const f of flakes){f[1]+=dt*.03*f[2];f[0]+=Math.sin(f[1]*9)*dt*.01;if(f[1]>1){f[1]=0;f[0]=Math.random()}cx.beginPath();cx.arc(f[0]*W,f[1]*HT,f[2],0,7);cx.fill()}cx.globalAlpha=1}
-  $('sleigh').hidden=!vis(s.pos);
-  $('sleigh').style.transform=`translate(${P[0]}px,${P[1]-(s.h?8:26)}px)`;
-  const n=proj(s.b.at);if(n&&Math.abs(n[0]-P[0])>4)$('art').style.scale=n[0]<P[0]?'-1 1':'1 1';
-}
-
-// ---- Textos y reloj
-const set=(id,t)=>{if($(id).textContent!==t)$(id).textContent=t}, nf=new Intl.NumberFormat('es-ES',{useGrouping:'always'}), pad=n=>String(n).padStart(2,'0');
-const hhmm=t=>new Date(t).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
-function words(s,t){
-  const c=live(),arrived=t>=c.arrival,left=Math.max(0,Math.ceil((c.arrival-t)/1000)),p=progress(c,t);
-  set('title',arrived?'¡Papá Noel ya está aquí!':'Papá Noel viene hacia Vigo');
-  set('now',arrived?'El trineo ha aterrizado en '+(c.place||'Vigo'):p<=0?'Preparando el trineo en el Polo Norte':s.flying?'Volando hacia '+s.b.name:'Repartiendo regalos en '+s.a.name);
-  set('clock',arrived?hhmm(c.arrival):`${pad(Math.floor(left/3600))}:${pad(Math.floor(left/60)%60)}:${pad(left%60)}`);
-  set('facts',arrived?'¡Hay una carta para vosotras!':`Llega a las ${hhmm(c.arrival)}. Le faltan ${nf.format(Math.round(d3.geoDistance(s.pos,HOME)*6371))} km.`);
-  $('open').hidden=!arrived;set('text',c.message);
-  if(arrived&&!seen){seen=true;const wait=wasIn===false?4000:600;if(wasIn===false){jingle(12);try{navigator.vibrate?.([200,100,200,100,400])}catch{}}setTimeout(()=>{if(Date.now()>=live().arrival&&$('panel').hidden)showLetter()},wait)}
-  if(!arrived){seen=false;$('letter').hidden=true}
-  wasIn=arrived;
-}
-function showLetter(){$('letter').hidden=false;$('close').focus({preventScroll:true})}
-$('open').onclick=showLetter;
-$('close').onclick=()=>{$('letter').hidden=true;if(demo){demo=null;openPanel()}};
-let last=performance.now();
-function frame(n){
-  const dt=Math.min(.1,(n-last)/1000);
-  if(dt>.028){last=n;const t=Date.now(),s=where(progress(live(),t));if(W&&HT)draw(s,dt);words(s,t)}
-  requestAnimationFrame(frame);
-}
-
-// ---- Cascabeles
-let ac=null,ring=0;
-function jingle(times){if(!ac||ac.state!=='running')return;for(let i=0;i<times;i++)for(const f of[2637,3520,4186]){const t=ac.currentTime+i*.25,o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*(1+Math.random()*.02);g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.2);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)}}
-const wake=()=>{ac??=new(window.AudioContext||window.webkitAudioContext)();return ac.resume()};
-$('bells').onclick=async()=>{
-  if(ring){clearInterval(ring);ring=0}else{try{await wake()}catch{return}jingle(8);ring=setInterval(()=>jingle(4),6000)}
-  set('bells',ring?'Apagar los cascabeles':'Encender los cascabeles');
-};
-let hoT;$('sleigh').onclick=async()=>{$('ho').hidden=false;clearTimeout(hoT);hoT=setTimeout(()=>$('ho').hidden=true,1800);try{await wake();jingle(4)}catch{}};
-
-// ---- Girar el globo con el dedo
-stage.onpointerdown=e=>{if(e.target===cv){drag=[e.clientX,e.clientY,...off];cv.setPointerCapture(e.pointerId)}};
-stage.onpointermove=e=>{if(!drag)return;const k=60/proj.scale();off=[drag[2]+(e.clientX-drag[0])*k,drag[3]-(e.clientY-drag[1])*k];offT=Date.now()};
-stage.onpointerup=stage.onpointercancel=()=>{drag=null;offT=Date.now()};
-
-// ---- Taller secreto: mantener pulsada la luna 3 segundos
-const local=t=>{const d=new Date(t);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
-const note=()=>set('status',shared?'Lo que guardes llega también a los otros dispositivos.':'Sin conexión compartida: los cambios solo valen en este móvil.');
-function openPanel(){$('arrival').value=local(cfg.arrival);$('place').value=cfg.place;$('message').value=cfg.message;note();$('letter').hidden=true;$('panel').hidden=false}
-let hold;const moon=$('moon');
-moon.onpointerdown=()=>{hold=setTimeout(openPanel,3000)};
-moon.onpointerup=moon.onpointerleave=moon.onpointercancel=()=>clearTimeout(hold);
-moon.oncontextmenu=e=>e.preventDefault();
-$('exit').onclick=()=>$('panel').hidden=true;
-$('quick').onclick=e=>{const m=+e.target.dataset.m,t=new Date($('arrival').value).getTime();if(m&&t)$('arrival').value=local(t+m*60e3)};
-async function save(arrival){
-  const t=Date.now(),next={arrival,place:$('place').value.trim(),message:$('message').value.trim()||MESSAGE};
-  // Al cambiar la hora, el trineo sigue desde donde está y ajusta la velocidad
-  if(Math.floor(arrival/60e3)===Math.floor(cfg.arrival/60e3)){next.arrival=cfg.arrival;next.anchorAt=cfg.anchorAt;next.anchorP=cfg.anchorP}
-  else{let p=progress(cfg,t);if(p>=1)p=1-.5/TRIP;if(p>0&&arrival>t){next.anchorAt=t;next.anchorP=p}}
-  const c=clean(next);
-  set('status','Guardando…');
-  try{if(doc)await doc.set(c)}catch(e){set('status','No se ha podido guardar. Comprueba la conexión y prueba otra vez.');return false}
-  cfg=c;demo=null;try{localStorage.setItem(KEY,JSON.stringify(c))}catch{}
-  $('arrival').value=local(c.arrival);
-  set('status',`Guardado: llega a las ${hhmm(c.arrival)}${shared?' en todos los dispositivos.':' (solo en este móvil).'}`);return true;
-}
-$('form').onsubmit=e=>{e.preventDefault();const t=new Date($('arrival').value).getTime();if(t)save(t)};
-$('soon').onclick=async()=>{if(await save(Date.now()+60e3))$('panel').hidden=true};
-$('demo').onclick=()=>{const t=Date.now();demo={...cfg,place:$('place').value.trim(),message:$('message').value.trim()||MESSAGE,arrival:t+30e3,anchorAt:t,anchorP:1-.5/TRIP};seen=false;$('panel').hidden=true};
-
-// ---- Hora compartida entre dispositivos
-(async()=>{
-  try{
-    const db=await window.claude?.use?.('db');if(!db)return;
-    const ref=db.doc('config/viaje');
-    ref.onSnapshot(s=>{doc=ref;shared=true;if(s.exists){cfg=clean(s.data());try{localStorage.setItem(KEY,JSON.stringify(cfg))}catch{}}if(!$('panel').hidden&&/^Sin/.test($('status').textContent))note()},()=>{shared=false});
-  }catch{}
-})();
-// Mantener la pantalla encendida, si el navegador lo permite
-const awake=()=>{if(document.visibilityState==='visible')navigator.wakeLock?.request('screen').catch(()=>{})};
-awake();document.addEventListener('visibilitychange',awake);document.addEventListener('pointerdown',awake,{once:true});
-// Conservar el formulario si la página se actualiza
-const hot=window.claude?.hot;
-hot?.snapshot?.(()=>$('panel').hidden?{}:{f:['arrival','place','message'].map(i=>$(i).value)});
-hot?.ready?.(d=>{if(d?.f){openPanel();['arrival','place','message'].forEach((i,n)=>$(i).value=d.f[n])}});
-requestAnimationFrame(frame);
-}
-</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="contenido.js"></script>
+<script src="escena.js"></script>
+<script src="juegos.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
