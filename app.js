@@ -58,11 +58,12 @@ $('music').onclick=async()=>{
 };
 document.addEventListener('pointerdown',()=>{try{wake().catch(()=>{})}catch{}},{once:true});
 // Voz de Papá Noel: grabaciones de la carpeta voz/, buscadas por el texto exacto que dicen
-let clips={},player=new Audio(),onEnd=null;
-fetch('voz/voces.json').then(r=>r.ok?r.json():{}).then(j=>{clips=j;radioKey='';if(tab==='radio')drawRadio(true)}).catch(()=>{});
+let clips={},urls={},player=new Audio(),onEnd=null;
+const setClips=j=>{clips=j;radioKey='';if(tab==='radio')drawRadio(true)};
+fetch('voz/voces.json').then(r=>r.ok&&r.json()).then(j=>j&&setClips(j)).catch(()=>{});
 const clipOf=t=>Object.keys(clips).find(k=>clips[k]===t);
 function hush(){player.pause();onEnd?.();onEnd=null}
-function clip(id,end){if(!clips[id])return false;hush();onEnd=end||null;player.src=`voz/${id}.mp3`;player.play().catch(()=>{onEnd?.();onEnd=null});return true}
+function clip(id,end){if(!clips[id])return false;hush();onEnd=end||null;player.src=urls[id]||`voz/${id}.mp3`;player.play().catch(()=>{onEnd?.();onEnd=null});return true}
 player.onended=()=>{onEnd?.();onEnd=null};
 // Botón que lee un texto y se convierte en «Parar» mientras suena; se oculta si no hay grabación
 function reader(b,text){const id=clipOf(text);b.hidden=!id;b.textContent='Escuchar a Papá Noel';let on=false;b.onclick=()=>{if(on)return hush();on=clip(id,()=>{on=false;b.textContent='Escuchar a Papá Noel'});if(on)b.textContent='Parar'}}
@@ -181,11 +182,26 @@ $('send').onclick=async()=>{
 };
 
 // ---- Datos compartidos entre dispositivos
+const applyCfg=d=>{cfg=clean(d);store(KEY,cfg);games?.refresh?.();if(!$('panel').hidden&&/^Sin/.test($('status').textContent))status()};
+const applyRadio=i=>{if(Array.isArray(i)){extra=i.filter(m=>m&&typeof m.text==='string'&&Number.isFinite(m.t));store(KEYR,extra)}};
+// a) Como artefacto de Claude: su base de datos
 (async()=>{try{
   const db=await window.claude?.use?.('db');if(!db)return;const a=db.doc('config/viaje'),b=db.doc('config/radio');
-  a.onSnapshot(s=>{ref=a;shared=true;if(s.exists){cfg=clean(s.data());store(KEY,cfg);games?.refresh?.()}if(!$('panel').hidden&&/^Sin/.test($('status').textContent))status()},()=>{shared=false});
-  b.onSnapshot(s=>{radioRef=b;const i=s.exists?s.data().items:null;if(Array.isArray(i)){extra=i.filter(m=>m&&typeof m.text==='string'&&Number.isFinite(m.t));store(KEYR,extra)}},()=>{});
+  a.onSnapshot(s=>{ref=a;shared=true;if(s.exists)applyCfg(s.data())},()=>{shared=false});
+  b.onSnapshot(s=>{radioRef=b;applyRadio(s.exists?s.data().items:null)},()=>{});
 }catch{}})();
+// b) En una web pública: privado.js descifra los nombres y las voces con la clave del enlace, y lleva los cambios cifrados
+window.abrirPrivado?.({
+  datos(d){if(!load(KEY)?.kids?.length)applyCfg({...cfg,...d.cfg});setClips(d.clips)},
+  voz(id,url){urls[id]=url},
+  viaje:applyCfg,
+  mensaje(m){if(!extra.some(x=>x.t===m.t))applyRadio([...extra,m].slice(-20))},
+  estado(ok){shared=ok;if(!$('panel').hidden&&/^(Sin|Lo que)/.test($('status').textContent))status()}
+}).then(p=>{if(!p)return;ref={set:p.viaje};radioRef={set:d=>p.mensaje(d.items.at(-1))}}).catch(e=>console.warn('Privado:',e));
+// Pantalla completa, sin la barra del navegador
+const root=document.documentElement,full=$('full');full.hidden=!!window.claude||!root.requestFullscreen||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches;
+full.onclick=()=>document.fullscreenElement?document.exitFullscreen():root.requestFullscreen({navigationUI:'hide'}).catch(()=>{full.hidden=true});
+document.addEventListener('fullscreenchange',()=>set('full',document.fullscreenElement?'Salir de pantalla completa':'Pantalla completa'));
 // Mantener la pantalla encendida, si el navegador lo permite
 const awake=()=>{if(document.visibilityState==='visible')navigator.wakeLock?.request('screen').catch(()=>{})};
 awake();document.addEventListener('visibilitychange',awake);document.addEventListener('pointerdown',awake,{once:true});

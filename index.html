@@ -6,6 +6,11 @@
 <meta name="claude:search" content="Radar de Papá Noel: un globo terráqueo 3D de noche, con luces de ciudades y auroras, donde vuela el trineo hacia Vigo. Tiene cuenta atrás, álbum de paradas, mensajes de Papá Noel, sala de juegos y un aterrizaje final con carta. Rastreador de Santa Claus, Santa tracker para niñas.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#061722">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono.png">
+<link rel="apple-touch-icon" href="icono.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&family=Patrick+Hand&display=swap">
 <style>
 :root{color-scheme:dark;--night:#061722;--snow:#f3f7f2;--red:#d3222b;--gold:#ffd257;--paper:#fbf5e6;--ink:#2b2320}
@@ -105,7 +110,7 @@ nav button[aria-pressed=true]{background:#5e0911}
     <header><h1 id="title">¡Papá Noel ya viene!</h1></header>
     <button id="moon" type="button" aria-label="Luna"></button>
     <div id="final" aria-hidden="true" hidden></div><button id="bubble" type="button" hidden><b></b><span></span></button>
-    <div id="tools"><div id="zoom"><button id="plus" type="button" aria-label="Acercar">+</button><button id="minus" type="button" aria-label="Alejar">−</button></div><button id="view" type="button">Ver el planeta</button><button id="music" type="button" aria-pressed="false">Poner música</button></div>
+    <div id="tools"><div id="zoom"><button id="plus" type="button" aria-label="Acercar">+</button><button id="minus" type="button" aria-label="Alejar">−</button></div><button id="view" type="button">Ver el planeta</button><button id="music" type="button" aria-pressed="false">Poner música</button><button id="full" type="button" hidden>Pantalla completa</button></div>
     <button id="toast" type="button" hidden><svg viewBox="0 0 100 100"><use href="#face"/></svg><span>¡Mensaje nuevo de Papá Noel! Toca para leerlo.</span></button>
     <section id="trip" hidden><h2>El viaje del trineo</h2><ol id="stops"></ol></section>
     <section id="radio" hidden><h2>Mensajes de Papá Noel</h2><div id="msgs"></div></section>
@@ -147,6 +152,7 @@ nav button[aria-pressed=true]{background:#5e0911}
 <script src="contenido.js"></script>
 <script src="escena.js"></script>
 <script src="juegos.js"></script>
+<script src="privado.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
