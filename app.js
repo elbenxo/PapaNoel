@@ -208,6 +208,7 @@ window.abrirPrivado?.({
   datos(d){if(!load(KEY)?.kids?.length)applyCfg({...cfg,...d.cfg});setClips(d.clips)},
   voz(id,url){urls[id]=url},
   viaje:applyCfg,
+  hora:v=>applyCfg({...cfg,...v}),
   mensaje(m){if(!extra.some(x=>x.t===m.t))applyRadio([...extra,m].slice(-20))},
   estado(ok){shared=ok;if(!$('panel').hidden&&/^(Sin|Lo que)/.test($('status').textContent))status()}
 }).then(p=>{if(!p)return;ref={set:p.viaje};radioRef={set:d=>p.mensaje(d.items.at(-1))}}).catch(e=>console.warn('Privado:',e));
